@@ -1,0 +1,13 @@
+{
+  "name": "inspection-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "电力线路无人机巡检：识别结果入库、确定性规则定级、人签字、出报告",
+  "scripts": {
+    "chat": "node --experimental-strip-types src/cli/chat.ts",
+    "draft": "node --experimental-strip-types src/cli/inspect.ts draft",
+    "approve": "node --experimental-strip-types src/cli/inspect.ts approve",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  }
+}

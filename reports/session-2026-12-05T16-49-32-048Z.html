@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巡检会话</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --line: #262d38;
+    --fg: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --severe: #f85149; --normal: #d29922; --watch: #3fb950; --unknown: #a371f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { padding: 20px 28px; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: baseline; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header span { color: var(--muted); font-size: 12px; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 20px 80px; }
+  .turn { margin-bottom: 28px; }
+  .turn-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .badge { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--accent); }
+  .q { color: var(--muted); }
+  .ev { border-left: 2px solid var(--line); padding: 3px 0 3px 14px; margin: 2px 0; color: var(--muted); font-size: 13px; }
+  .ev.tool { color: #6e7681; }
+  .ev.ok { color: var(--watch); }
+  .ev.warn { color: var(--unknown); }
+  .ev.bad { color: var(--severe); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 10px 0; white-space: pre-wrap; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  .s-严重 { color: var(--severe); }
+  .s-一般 { color: var(--normal); }
+  .s-观察 { color: var(--watch); }
+  .s-存疑 { color: var(--unknown); }
+  .kpi { display: flex; gap: 24px; margin: 12px 0; }
+  .kpi div { font-size: 22px; }
+  .kpi small { display: block; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>巡检平台 · 会话记录</h1>
+  <span id="meta"></span>
+</header>
+<main id="app"></main>
+<script>
+const session = {"id":"2026-12-05T16-49-32-048Z","createdAt":"2026-12-05T16:49:32.048Z","selected":"workflow","context":{"route":{"line":"城东线","from":"12","to":"15","altitude":30,"waypoints":[{"tower":"12","altitude":30,"legM":0},{"tower":"13","altitude":30,"legM":60},{"tower":"14","altitude":30,"legM":60},{"tower":"15","altitude":30,"legM":60}],"distanceM":180,"estMinutes":1,"warnings":[]},"verdict":{"flight":{"line":"城东线","voltage":"110kV","date":"2026-12-06","detections":[{"line":"城东线","voltage":"110kV","tower":"12","part":"左相绝缘子","defectType":"insulator_broken","value":35,"confidence":0.93,"photo":"DJI_20261206_0012_L.jpg"},{"line":"城东线","voltage":"110kV","tower":"15","part":"右相绝缘子","defectType":"insulator_broken","value":12,"confidence":0.9,"photo":"DJI_20261206_0015_R.jpg"},{"line":"城东线","voltage":"110kV","tower":"23","part":"导线通道","defectType":"tree_hazard","value":3.2,"confidence":0.81,"photo":"DJI_20261206_0023_T.jpg"},{"line":"城东线","voltage":"110kV","tower":"31","part":"地线金具","defectType":"rust","value":15,"confidence":0.86,"photo":"DJI_20261206_0031_G.jpg"},{"line":"城东线","voltage":"110kV","tower":"44","part":"左相绝缘子","defectType":"insulator_shattered","value":2,"confidence":0.89,"photo":"DJI_20261206_0044_L.jpg"},{"line":"城东线","voltage":"110kV","tower":"52","part":"横担","defectType":"foreign_object","value":7,"confidence":0.72,"photo":"DJI_20261206_0052_C.jpg"},{"line":"城东线","voltage":"110kV","tower":"58","part":"塔身","defectType":"bird_nest","value":1,"confidence":0.83,"photo":"DJI_20261206_0058_B.jpg"},{"line":"城东线","voltage":"110kV","tower":"63","part":"右相绝缘子","defectType":"insulator_broken","value":20,"confidence":0.42,"photo":"DJI_20261206_0063_R.jpg"}]},"defects":[{"line":"城东线","voltage":"110kV","tower":"12","part":"左相绝缘子","defectType":"insulator_broken","value":35,"confidence":0.93,"photo":"DJI_20261206_0012_L.jpg","severity":"严重","basis":"破损面积 35%","action":"一周内安排停电更换","change":{"type":"升级","previous":"观察","previousDate":"2026-11-15","note":"2026-11-15 为观察，本次严重，建议提级处理"}},{"line":"城东线","voltage":"110kV","tower":"15","part":"右相绝缘子","defectType":"insulator_broken","value":12,"confidence":0.9,"photo":"DJI_20261206_0015_R.jpg","severity":"一般","basis":"破损面积 12%","action":"纳入下次检修计划更换","change":{"type":"延续","previous":"一般","previousDate":"2026-11-15","note":"2026-11-15 已报过，状态未变，按延续处理"}},{"line":"城东线","voltage":"110kV","tower":"23","part":"导线通道","defectType":"tree_hazard","value":3.2,"confidence":0.81,"photo":"DJI_20261206_0023_T.jpg","severity":"严重","basis":"净空 3.2 米，低于 110kV 标准 4 米","action":"立即修剪至安全距离以上","change":{"type":"升级","previous":"一般","previousDate":"2026-11-15","note":"2026-11-15 为一般，本次严重，建议提级处理"}},{"line":"城东线","voltage":"110kV","tower":"31","part":"地线金具","defectType":"rust","value":15,"confidence":0.86,"photo":"DJI_20261206_0031_G.jpg","severity":"观察","basis":"锈蚀面积 15%","action":"下次巡检复查","change":{"type":"延续","previous":"观察","previousDate":"2026-11-15","note":"2026-11-15 已报过，状态未变，按延续处理"}},{"line":"城东线","voltage":"110kV","tower":"44","part":"左相绝缘子","defectType":"insulator_shattered","value":2,"confidence":0.89,"photo":"DJI_20261206_0044_L.jpg","severity":"严重","basis":"伞裙自爆 2 片","action":"立即安排更换，更换前降负荷运行","change":{"type":"首次","note":"该部位首次记录该缺陷"}},{"line":"城东线","voltage":"110kV","tower":"52","part":"横担","defectType":"foreign_object","value":7,"confidence":0.72,"photo":"DJI_20261206_0052_C.jpg","severity":"严重","basis":"异物覆盖 7%","action":"24 小时内带电清除","change":{"type":"首次","note":"该部位首次记录该缺陷"}}],"unresolved":[{"detection":{"line":"城东线","voltage":"110kV","tower":"58","part":"塔身","defectType":"bird_nest","value":1,"confidence":0.83,"photo":"DJI_20261206_0058_B.jpg"},"reason":"缺陷类型 bird_nest 不在字典里"},{"detection":{"line":"城东线","voltage":"110kV","tower":"63","part":"右相绝缘子","defectType":"insulator_broken","value":20,"confidence":0.42,"photo":"DJI_20261206_0063_R.jpg"},"reason":"识别置信度 0.42，低于 0.6"}],"summary":{"严重":4,"一般":1,"观察":1,"存疑":2}},"orders":[{"id":"WO-20261206-01","tower":"12","part":"左相绝缘子","defectType":"insulator_broken","severity":"严重","dueDate":"2026-12-09","owner":"城东线","state":"待派工","sourcePhoto":"DJI_20261206_0012_L.jpg"},{"id":"WO-20261206-02","tower":"15","part":"右相绝缘子","defectType":"insulator_broken","severity":"一般","dueDate":"2027-01-05","owner":"城东线","state":"待派工","sourcePhoto":"DJI_20261206_0015_R.jpg"},{"id":"WO-20261206-03","tower":"23","part":"导线通道","defectType":"tree_hazard","severity":"严重","dueDate":"2026-12-09","owner":"城东线","state":"待派工","sourcePhoto":"DJI_20261206_0023_T.jpg"},{"id":"WO-20261206-04","tower":"31","part":"地线金具","defectType":"rust","severity":"观察","dueDate":"2027-03-06","owner":"城东线","state":"待派工","sourcePhoto":"DJI_20261206_0031_G.jpg"},{"id":"WO-20261206-05","tower":"44","part":"左相绝缘子","defectType":"insulator_shattered","severity":"严重","dueDate":"2026-12-09","owner":"城东线","state":"待派工","sourcePhoto":"DJI_20261206_0044_L.jpg"},{"id":"WO-20261206-06","tower":"52","part":"横担","defectType":"foreign_object","severity":"严重","dueDate":"2026-12-09","owner":"城东线","state":"待派工","sourcePhoto":"DJI_20261206_0052_C.jpg"}]},"turns":[{"at":"2026-12-05T16:49:32.056Z","agent":"route","input":"城东线 12 到 15 号塔，高 30 米","output":"城东线　12 → 15 号塔，高度 30 米\n航点 4 个，总长 180 米，预计 1 分钟\n航线检查无异常","events":[{"seq":1,"at":"2026-12-05T16:49:32.056Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"route","type":"agent.message","payload":{"text":"上下文切片 2 个字段：line、voltage"}},{"seq":2,"at":"2026-12-05T16:49:32.056Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"route","type":"agent.started","payload":{"input":"城东线 12 到 15 号塔，高 30 米"}},{"seq":3,"at":"2026-12-05T16:49:32.056Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"route","type":"tool.called","payload":{"tool":"buildRoute","args":{"from":"12","to":"15","altitude":30}}},{"seq":4,"at":"2026-12-05T16:49:32.056Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"route","type":"result.ready","payload":{"summary":"4 个航点，180 米，约 1 分钟","waypoints":4,"warnings":0}},{"seq":5,"at":"2026-12-05T16:49:32.056Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"route","type":"agent.finished","payload":{}}]},{"at":"2026-12-05T16:49:32.070Z","agent":"defect","input":"data/sample/城东线_2026-12-06.csv","output":"城东线（110kV）2026-12-06\n缺陷 6 条：严重 4 / 一般 1 / 观察 1\n严重项：\n  · 12 号塔 左相绝缘子 insulator_broken：破损面积 35%（升级）\n  · 23 号塔 导线通道 tree_hazard：净空 3.2 米，低于 110kV 标准 4 米（升级）\n  · 44 号塔 左相绝缘子 insulator_shattered：伞裙自爆 2 片（首次）\n  · 52 号塔 横担 foreign_object：异物覆盖 7%（首次）\n判不了 2 项：\n  · 58 号塔：缺陷类型 bird_nest 不在字典里\n  · 63 号塔：识别置信度 0.42，低于 0.6","events":[{"seq":1,"at":"2026-12-05T16:49:32.065Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"defect","type":"agent.message","payload":{"text":"上下文切片 1 个字段：approval"}},{"seq":2,"at":"2026-12-05T16:49:32.065Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"defect","type":"agent.started","payload":{"input":"data/sample/城东线_2026-12-06.csv"}},{"seq":3,"at":"2026-12-05T16:49:32.066Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"defect","type":"tool.called","payload":{"tool":"readCsv","args":{"path":"data/sample/城东线_2026-12-06.csv","rows":8}}},{"seq":4,"at":"2026-12-05T16:49:32.069Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"defect","type":"tool.called","payload":{"tool":"readHistory","args":{"records":4}}},{"seq":5,"at":"2026-12-05T16:49:32.070Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"defect","type":"result.ready","payload":{"summary":"缺陷 6 条（严重 4 / 一般 1 / 观察 1），判不了 2 项","severe":4,"unresolved":2}},{"seq":6,"at":"2026-12-05T16:49:32.070Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"defect","type":"needs.confirm","payload":{"why":"2 项规则判不了，需人看：58号塔 缺陷类型 bird_nest 不在字典里；63号塔 识别置信度 0.42，低于 0.6","items":2}},{"seq":7,"at":"2026-12-05T16:49:32.070Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"defect","type":"agent.finished","payload":{}}]},{"at":"2026-12-05T16:49:32.079Z","agent":"workflow","input":"派工","output":"派工单 6 条（跳过反复项 0 条）\n  WO-20261206-01　12 号塔 左相绝缘子　严重　限 2026-12-09\n  WO-20261206-02　15 号塔 右相绝缘子　一般　限 2027-01-05\n  WO-20261206-03　23 号塔 导线通道　严重　限 2026-12-09\n  WO-20261206-04　31 号塔 地线金具　观察　限 2027-03-06\n  WO-20261206-05　44 号塔 左相绝缘子　严重　限 2026-12-09\n  WO-20261206-06　52 号塔 横担　严重　限 2026-12-09","events":[{"seq":1,"at":"2026-12-05T16:49:32.079Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"workflow","type":"agent.message","payload":{"text":"上下文切片 2 个字段：defects、line"}},{"seq":2,"at":"2026-12-05T16:49:32.079Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"workflow","type":"agent.started","payload":{"input":"派工"}},{"seq":3,"at":"2026-12-05T16:49:32.079Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"workflow","type":"tool.called","payload":{"tool":"planOrders","args":{"defects":6,"owner":"城东线"}}},{"seq":4,"at":"2026-12-05T16:49:32.079Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"workflow","type":"result.ready","payload":{"summary":"派工单 6 条，跳过反复项 0 条","orders":6}},{"seq":5,"at":"2026-12-05T16:49:32.079Z","sessionId":"2026-12-05T16-49-32-048Z","agent":"workflow","type":"agent.finished","payload":{}}]}]};
+
+const app = document.getElementById("app");
+document.getElementById("meta").textContent =
+  `${session.turns.length} 轮 · 会话 ${session.id}`;
+
+// 前端只认事件类型，不认业务含义。
+// 加一个新 agent，只要它发同样的事件，这里一行都不用改。
+const handlers = {
+  "agent.started":  (e) => el("div", "ev", `开始：${e.payload.input ?? ""}`),
+  "agent.message":  (e) => el("div", "ev", e.payload.text ?? ""),
+  "tool.called":    (e) => el("div", "ev tool", `调用 ${e.payload.tool}`),
+  "result.ready":   (e) => el("div", "ev ok", `结果：${e.payload.summary ?? ""}`),
+  "needs.confirm":  (e) => el("div", "ev warn", `需确认：${e.payload.why ?? ""}`),
+  "agent.failed":   (e) => el("div", "ev bad", `失败：${e.payload.reason ?? ""}`),
+  "agent.finished": ()  => null,
+};
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function table(rows, head) {
+  const t = document.createElement("table");
+  const thead = document.createElement("tr");
+  head.forEach((h) => thead.appendChild(el("th", "", h)));
+  t.appendChild(thead);
+  rows.forEach((r) => {
+    const tr = document.createElement("tr");
+    r.forEach((c) => tr.appendChild(el("td", "", c)));
+    t.appendChild(tr);
+  });
+  return t;
+}
+
+// 按轮次渲染：每轮 = 一条时间线 + 一张结果卡
+session.turns.forEach((turn) => {
+  const box = el("div", "turn");
+  const head = el("div", "turn-head");
+  head.appendChild(el("span", "badge", turn.agent));
+  head.appendChild(el("span", "q", turn.input));
+  box.appendChild(head);
+
+  turn.events.forEach((e) => {
+    const node = handlers[e.type] ? handlers[e.type](e) : el("div", "ev", e.type);
+    if (node) box.appendChild(node);
+  });
+
+  const card = el("div", "card", turn.output);
+  box.appendChild(card);
+  app.appendChild(box);
+});
+
+// 结构化结果单独画：事件里带数据，前端按类型决定画表还是画字
+const ctx = session.context;
+if (ctx.route) {
+  const box = el("div", "turn");
+  box.appendChild(el("div", "badge", "航线"));
+  box.appendChild(table(
+    ctx.route.waypoints.map((w) => [w.tower, `${w.altitude} 米`, `${w.legM} 米`]),
+    ["塔号", "高度", "距上一航点"],
+  ));
+  app.appendChild(box);
+}
+if (ctx.verdict) {
+  const box = el("div", "turn");
+  box.appendChild(el("div", "badge", "缺陷单"));
+  const kpi = el("div", "kpi");
+  [["严重", ctx.verdict.summary["严重"]], ["一般", ctx.verdict.summary["一般"]],
+   ["观察", ctx.verdict.summary["观察"]], ["判不了", ctx.verdict.unresolved.length]]
+    .forEach(([k, v]) => {
+      const d = el("div", "", String(v));
+      d.appendChild(el("small", "", k));
+      kpi.appendChild(d);
+    });
+  box.appendChild(kpi);
+  box.appendChild(table(
+    ctx.verdict.defects.map((d) => [d.tower, d.part, d.defectType, d.severity, d.basis, d.change.type]),
+    ["塔号", "部位", "缺陷", "等级", "依据", "对比上次"],
+  ));
+  app.appendChild(box);
+}
+if (ctx.orders) {
+  const box = el("div", "turn");
+  box.appendChild(el("div", "badge", "工单"));
+  box.appendChild(table(
+    ctx.orders.map((o) => [o.id, o.tower, o.part, o.severity, o.dueDate, o.state]),
+    ["单号", "塔号", "部位", "等级", "期限", "状态"],
+  ));
+  app.appendChild(box);
+}
+</script>
+</body>
+</html>

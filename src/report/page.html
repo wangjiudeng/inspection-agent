@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巡检会话</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --line: #262d38;
+    --fg: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --severe: #f85149; --normal: #d29922; --watch: #3fb950; --unknown: #a371f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { padding: 20px 28px; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: baseline; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header span { color: var(--muted); font-size: 12px; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 20px 80px; }
+  .turn { margin-bottom: 28px; }
+  .turn-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .badge { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--accent); }
+  .q { color: var(--muted); }
+  .ev { border-left: 2px solid var(--line); padding: 3px 0 3px 14px; margin: 2px 0; color: var(--muted); font-size: 13px; }
+  .ev.tool { color: #6e7681; }
+  .ev.ok { color: var(--watch); }
+  .ev.warn { color: var(--unknown); }
+  .ev.bad { color: var(--severe); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 10px 0; white-space: pre-wrap; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  .s-严重 { color: var(--severe); }
+  .s-一般 { color: var(--normal); }
+  .s-观察 { color: var(--watch); }
+  .s-存疑 { color: var(--unknown); }
+  .kpi { display: flex; gap: 24px; margin: 12px 0; }
+  .kpi div { font-size: 22px; }
+  .kpi small { display: block; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>巡检平台 · 会话记录</h1>
+  <span id="meta"></span>
+</header>
+<main id="app"></main>
+<script>
+const session = /*__SESSION__*/null;
+
+const app = document.getElementById("app");
+document.getElementById("meta").textContent =
+  `${session.turns.length} 轮 · 会话 ${session.id}`;
+
+// 前端只认事件类型，不认业务含义。
+// 加一个新 agent，只要它发同样的事件，这里一行都不用改。
+const handlers = {
+  "agent.started":  (e) => el("div", "ev", `开始：${e.payload.input ?? ""}`),
+  "agent.message":  (e) => el("div", "ev", e.payload.text ?? ""),
+  "tool.called":    (e) => el("div", "ev tool", `调用 ${e.payload.tool}`),
+  "result.ready":   (e) => el("div", "ev ok", `结果：${e.payload.summary ?? ""}`),
+  "needs.confirm":  (e) => el("div", "ev warn", `需确认：${e.payload.why ?? ""}`),
+  "agent.failed":   (e) => el("div", "ev bad", `失败：${e.payload.reason ?? ""}`),
+  "agent.finished": ()  => null,
+};
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function table(rows, head) {
+  const t = document.createElement("table");
+  const thead = document.createElement("tr");
+  head.forEach((h) => thead.appendChild(el("th", "", h)));
+  t.appendChild(thead);
+  rows.forEach((r) => {
+    const tr = document.createElement("tr");
+    r.forEach((c) => tr.appendChild(el("td", "", c)));
+    t.appendChild(tr);
+  });
+  return t;
+}
+
+// 按轮次渲染：每轮 = 一条时间线 + 一张结果卡
+session.turns.forEach((turn) => {
+  const box = el("div", "turn");
+  const head = el("div", "turn-head");
+  head.appendChild(el("span", "badge", turn.agent));
+  head.appendChild(el("span", "q", turn.input));
+  box.appendChild(head);
+
+  turn.events.forEach((e) => {
+    const node = handlers[e.type] ? handlers[e.type](e) : el("div", "ev", e.type);
+    if (node) box.appendChild(node);
+  });
+
+  const card = el("div", "card", turn.output);
+  box.appendChild(card);
+  app.appendChild(box);
+});
+
+// 结构化结果单独画：事件里带数据，前端按类型决定画表还是画字
+const ctx = session.context;
+if (ctx.route) {
+  const box = el("div", "turn");
+  box.appendChild(el("div", "badge", "航线"));
+  box.appendChild(table(
+    ctx.route.waypoints.map((w) => [w.tower, `${w.altitude} 米`, `${w.legM} 米`]),
+    ["塔号", "高度", "距上一航点"],
+  ));
+  app.appendChild(box);
+}
+if (ctx.verdict) {
+  const box = el("div", "turn");
+  box.appendChild(el("div", "badge", "缺陷单"));
+  const kpi = el("div", "kpi");
+  [["严重", ctx.verdict.summary["严重"]], ["一般", ctx.verdict.summary["一般"]],
+   ["观察", ctx.verdict.summary["观察"]], ["判不了", ctx.verdict.unresolved.length]]
+    .forEach(([k, v]) => {
+      const d = el("div", "", String(v));
+      d.appendChild(el("small", "", k));
+      kpi.appendChild(d);
+    });
+  box.appendChild(kpi);
+  box.appendChild(table(
+    ctx.verdict.defects.map((d) => [d.tower, d.part, d.defectType, d.severity, d.basis, d.change.type]),
+    ["塔号", "部位", "缺陷", "等级", "依据", "对比上次"],
+  ));
+  app.appendChild(box);
+}
+if (ctx.orders) {
+  const box = el("div", "turn");
+  box.appendChild(el("div", "badge", "工单"));
+  box.appendChild(table(
+    ctx.orders.map((o) => [o.id, o.tower, o.part, o.severity, o.dueDate, o.state]),
+    ["单号", "塔号", "部位", "等级", "期限", "状态"],
+  ));
+  app.appendChild(box);
+}
+</script>
+</body>
+</html>

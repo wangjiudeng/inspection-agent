@@ -1,0 +1,4 @@
+{"date":"2026-11-15","line":"城东线","voltage":"110kV","tower":"12","part":"左相绝缘子","defectType":"insulator_broken","severity":"观察","basis":"破损面积 8%","action":"下次巡检重点复查","photo":"DJI_20261115_0012_L.jpg","approvedBy":"王九登","comment":"已核对照片，同意"}
+{"date":"2026-11-15","line":"城东线","voltage":"110kV","tower":"15","part":"右相绝缘子","defectType":"insulator_broken","severity":"一般","basis":"破损面积 12%","action":"纳入下次检修计划更换","photo":"DJI_20261115_0015_R.jpg","approvedBy":"王九登","comment":"已核对照片，同意"}
+{"date":"2026-11-15","line":"城东线","voltage":"110kV","tower":"23","part":"导线通道","defectType":"tree_hazard","severity":"一般","basis":"净空 5.2 米，接近 110kV 标准 4 米","action":"一个月内修剪","photo":"DJI_20261115_0023_T.jpg","approvedBy":"王九登","comment":"已核对照片，同意"}
+{"date":"2026-11-15","line":"城东线","voltage":"110kV","tower":"31","part":"地线金具","defectType":"rust","severity":"观察","basis":"锈蚀面积 15%","action":"下次巡检复查","photo":"DJI_20261115_0031_G.jpg","approvedBy":"王九登","comment":"已核对照片，同意"}

@@ -1,0 +1,6 @@
+# 基线巡检：2026-11-15，城东线 110kV
+line,voltage,tower,part,defectType,value,confidence,photo
+城东线,110kV,12,左相绝缘子,insulator_broken,8,0.91,DJI_20261115_0012_L.jpg
+城东线,110kV,15,右相绝缘子,insulator_broken,12,0.88,DJI_20261115_0015_R.jpg
+城东线,110kV,23,导线通道,tree_hazard,5.2,0.79,DJI_20261115_0023_T.jpg
+城东线,110kV,31,地线金具,rust,15,0.85,DJI_20261115_0031_G.jpg
